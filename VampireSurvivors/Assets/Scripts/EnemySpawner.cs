@@ -11,6 +11,7 @@ public class EnemySpawner : MonoBehaviour
     [Header("Configurações de geração")]
     public float spawnInterval = 2f;
     public float spawnDistance = 2f;
+    public float minSpawnInterval = 0.3f;
 
     private float nextSpawnTime;
 
@@ -36,7 +37,6 @@ public class EnemySpawner : MonoBehaviour
         if (enemyPrefab == null || player == null || mainCamera == null)
             return;
 
-        // Limites da câmera no mundo 2D
         float cameraHeight = mainCamera.orthographicSize;
         float cameraWidth = cameraHeight * mainCamera.aspect;
 
@@ -45,35 +45,34 @@ public class EnemySpawner : MonoBehaviour
         float halfWidth = cameraWidth;
         float halfHeight = cameraHeight;
 
-        // Sorteia uma das quatro bordas
         int side = Random.Range(0, 4);
 
         Vector2 spawnPosition;
 
         switch (side)
         {
-            case 0: // Superior
+            case 0:
                 spawnPosition = new Vector2(
                     Random.Range(-halfWidth, halfWidth),
                     halfHeight + spawnDistance
                 );
                 break;
 
-            case 1: // Inferior
+            case 1:
                 spawnPosition = new Vector2(
                     Random.Range(-halfWidth, halfWidth),
                     -halfHeight - spawnDistance
                 );
                 break;
 
-            case 2: // Direita
+            case 2:
                 spawnPosition = new Vector2(
                     halfWidth + spawnDistance,
                     Random.Range(-halfHeight, halfHeight)
                 );
                 break;
 
-            default: // Esquerda
+            default:
                 spawnPosition = new Vector2(
                     -halfWidth - spawnDistance,
                     Random.Range(-halfHeight, halfHeight)
@@ -81,9 +80,18 @@ public class EnemySpawner : MonoBehaviour
                 break;
         }
 
-        // Converte a posição relativa à câmera para coordenadas do mundo
         spawnPosition += cameraCenter;
 
         Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+    }
+
+    public void DecreaseSpawnInterval(float amount)
+    {
+        spawnInterval = Mathf.Max(
+            minSpawnInterval,
+            spawnInterval - amount
+        );
+
+        Debug.Log("Spawn Interval atual: " + spawnInterval);
     }
 }

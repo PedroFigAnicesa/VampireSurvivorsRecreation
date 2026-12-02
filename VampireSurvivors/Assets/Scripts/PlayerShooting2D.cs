@@ -1,26 +1,27 @@
 
 using UnityEngine;
 
-public class PlayerMouseShooting : MonoBehaviour
+public class PlayerShooting2D : MonoBehaviour
 {
     [Header("Configurações do projétil")]
     public GameObject bulletPrefab;
-    public float bulletSpeed = 15f;
+    public float bulletSpeed = 12f;
+    public float spawnDistance = 0.8f;
 
     [Header("Configurações de tiro")]
     public float fireCooldown = 0.5f;
-    public float spawnDistance = 0.8f;
+
+    [Header("Dano")]
+    public int bulletDamage = 1;
 
     private float nextFireTime = 0f;
 
     void Update()
     {
-        // Verifica se o cooldown terminou
         if (Time.time >= nextFireTime)
         {
             Transform nearestEnemy = FindNearestEnemy();
 
-            // Só atira se existir algum inimigo
             if (nearestEnemy != null)
             {
                 Shoot(nearestEnemy);
@@ -55,22 +56,26 @@ public class PlayerMouseShooting : MonoBehaviour
 
     void Shoot(Transform target)
     {
-        // Calcula a direção até o inimigo
         Vector2 shootDirection =
             ((Vector2)target.position - (Vector2)transform.position).normalized;
 
-        // Define onde a bala será criada
         Vector3 spawnPosition =
             transform.position + (Vector3)(shootDirection * spawnDistance);
 
-        // Instancia o projétil
         GameObject bullet = Instantiate(
             bulletPrefab,
             spawnPosition,
             Quaternion.identity
         );
 
-        // Rotaciona o projétil na direção do inimigo
+        // Define o dano da bala
+        Bullet bulletScript = bullet.GetComponent<Bullet>();
+
+        if (bulletScript != null)
+        {
+            bulletScript.damage = bulletDamage;
+        }
+
         float angle = Mathf.Atan2(
             shootDirection.y,
             shootDirection.x
@@ -78,12 +83,18 @@ public class PlayerMouseShooting : MonoBehaviour
 
         bullet.transform.rotation = Quaternion.Euler(0, 0, angle);
 
-        // Aplica velocidade
         Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
 
         if (rb != null)
         {
             rb.linearVelocity = shootDirection * bulletSpeed;
         }
+    }
+
+    public void IncreaseDamage(int amount)
+    {
+        bulletDamage += amount;
+
+        Debug.Log("Dano atual: " + bulletDamage);
     }
 }
